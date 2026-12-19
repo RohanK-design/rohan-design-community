@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RohanK-design</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1117;color:#e6edf3;font:15px Arial,sans-serif}
+header{padding:18px 7%;border-bottom:1px solid #30363d;background:#161b22}
+header h1{margin:0;color:#58a6ff}main{max-width:760px;margin:25px auto;padding:0 15px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:18px;margin-bottom:16px}
+input,textarea{width:100%;padding:12px;margin:7px 0;background:#0d1117;color:#fff;border:1px solid #30363d;border-radius:8px}
+button{background:#238636;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer}
+button:hover{background:#2ea043}.post{border-top:1px solid #30363d;margin-top:15px;padding-top:15px}
+.actions button{background:#21262d;margin-right:6px}.muted{color:#8b949e}
+</style>
+</head>
+<body>
+<header><h1>RohanK-design</h1><div class="muted">A creative community</div></header>
+<main>
+<section class="card">
+<h2>Create a post</h2>
+<input id="name" placeholder="Your name">
+<textarea id="text" placeholder="Share something..."></textarea>
+<button onclick="addPost()">Post</button>
+</section>
+<section id="feed"></section>
+</main>
+<script>
+const feed=document.getElementById("feed");
+let posts=JSON.parse(localStorage.getItem("rkposts")||"[]");
+function save(){localStorage.setItem("rkposts",JSON.stringify(posts));render()}
+function addPost(){
+ const name=document.getElementById("name").value.trim()||"Guest";
+ const text=document.getElementById("text").value.trim();
+ if(!text)return alert("Write something first!");
+ posts.unshift({name,text,likes:0,comments:[]});
+ document.getElementById("text").value="";save();
+}
+function like(i){posts[i].likes++;save()}
+function comment(i){
+ const c=prompt("Write a comment:");
+ if(c)posts[i].comments.push(c);save();
+}
+function render(){
+ feed.innerHTML=posts.map((p,i)=>`
+ <article class="card post">
+ <b>${escapeHTML(p.name)}</b><p>${escapeHTML(p.text)}</p>
+ <div class="actions">
+ <button onclick="like(${i})">❤️ ${p.likes}</button>
+ <button onclick="comment(${i})">💬 Comment</button>
+ </div>
+ ${p.comments.map(c=>`<p class="muted">💬 ${escapeHTML(c)}</p>`).join("")}
+ </article>`).join("");
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+render();
+</script>
+</body>
+</html>
